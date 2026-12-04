@@ -787,11 +787,11 @@ const RAW=[
 { brand:'otros', client:'Ardin', type:'post', src:'assets/ardin-01.jpg', r:'2200/1400' },
 { brand:'otros', client:'Ardin', type:'post', src:'assets/ardin-02.jpg', r:'3000/2000' },
 { brand:'otros', client:'ORI', type:'branding', src:'assets/ori-01.jpg', r:'1098/520' },
-{ brand:'otros', client:'ORI', type:'branding', src:'assets/ori-09.jpg', r:'1686/1190' },
+{ brand:'otros', client:'ORI', type:'branding', src:'assets/ori-09.jpg', nl:1, r:'1686/1190' },
 { brand:'otros', client:'ORI', type:'print', src:'assets/ori-02.jpg', r:'1022/978' },
 { brand:'otros', client:'ORI', type:'print', src:'assets/ori-03.jpg', r:'1340/1004' },
 { brand:'otros', client:'ORI', type:'print', src:'assets/ori-04.jpg', r:'1288/894' },
-{ brand:'otros', client:'ORI', type:'print', src:'assets/ori-05.jpg', r:'1336/926' },
+{ brand:'otros', client:'ORI', type:'print', src:'assets/ori-05.jpg', cover:1, r:'1336/926' },
 { brand:'otros', client:'ORI', type:'print', src:'assets/ori-06.jpg', r:'1320/934' },
 { brand:'otros', client:'ORI', type:'print', src:'assets/ori-07.jpg', r:'1362/912' },
 { brand:'otros', client:'ORI', type:'branding', src:'assets/ori-08.jpg', r:'1326/940' },
@@ -820,8 +820,8 @@ IDX.holly=B.length;B.push(['Holly Body','','','#BFE6EA','#7FC8D0','#7FC8D0','','
 const FEAT=FEATSRC.length;const TYMAP={post:'post',reel:'reel',print:'print',branding:'brand'};
 const rt=r=>{const[a,b]=String(r).split('/').map(Number);return b?a/b:1};
 const P=[];RAW.forEach((r,n)=>{const key=r.brand==='otros'?r.client:r.brand;if(!(key in IDX)){const p=PAL[(B.length-FEAT-1)%PAL.length];IDX[key]=B.length;B.push([key,'','',p[0],p[1],p[2],'',''])}
- P.push({b:IDX[key],t:TYMAP[r.type]||'post',src:r.src||'',video:r.video||'',ar:rt(r.r),sh:1,hl:r.type==='branding'||n%13===0})});
-B.forEach((b,i)=>{if(!b[7]){const f=P.find(p=>p.b===i&&p.src&&p.t!=='reel')||P.find(p=>p.b===i&&p.src)||P.find(p=>p.b===i&&p.video);b[7]=f?(f.src||f.video):''}});
+ P.push({b:IDX[key],t:TYMAP[r.type]||'post',src:r.src||'',video:r.video||'',ar:rt(r.r),sh:1,nl:r.nl?1:0,cv:r.cover?1:0,hl:r.type==='branding'||n%13===0})});
+B.forEach((b,i)=>{if(!b[7]){const f=P.find(p=>p.b===i&&p.cv&&p.src)||P.find(p=>p.b===i&&p.src&&p.t!=='reel')||P.find(p=>p.b===i&&p.src)||P.find(p=>p.b===i&&p.video);b[7]=f?(f.src||f.video):''}});
 const N=B.length,st=b=>`--a:${b[3]};--cb:${b[4]};--c:${b[5]}`;
 const TL={reel:['Reel','Reel'],post:['Post','Post'],print:['Impreso','Print'],pack:['Packaging','Packaging'],brand:['Tablero de marca','Brand board']};
 let lang='es';const T=x=>Array.isArray(x)?x[lang==='es'?0:1]:x;
@@ -834,7 +834,7 @@ setTimeout(function(){window.__sweep()},2500);
 const med=(src,vid,alt)=>vid?`<video src="${vid}#t=0.1" muted loop playsinline preload="metadata" aria-label="${alt}" onerror="__fail(this)"></video>`:src?`<img src="${src}" alt="${alt}" loading="lazy" decoding="async" onerror="__fail(this)">`:'';
 const cls=p=>p.t==='reel'?'reel':p.t==='print'?'print':p.t==='brand'?'brandw':'';
 const mini=(p,x='')=>{const cap=B[p.b][0]+' · '+TL[p.t][lang==='es'?0:1];return `<div class="mini ${cls(p)}${p.hl?' hl':''}" role="button" tabindex="0" data-b="${p.b}" data-t="${p.t}" data-src="${p.src}" data-video="${p.video}" data-cap="${cap}" aria-label="${cap}" style="${st(B[p.b])};--ar:${p.ar};aspect-ratio:${p.ar};${x}">${med(p.src,p.video,cap)}${p.t==='reel'?'<span class="sh"></span><i></i>':''}<span class="cap">${cap}</span></div>`};
-const lane=(t,c,h)=>{const m=P.filter(p=>t.includes(p.t)&&p.src).sort(()=>rnd()-.5).slice(0,14);const x=m.map(p=>mini({...p,video:null},`height:${h}px;width:${Math.round(h*p.ar)}px;aspect-ratio:auto`)).join('');return `<div class="lane ${c}">${x}${x}</div>`};
+const lane=(t,c,h)=>{const m=P.filter(p=>t.includes(p.t)&&p.src&&!p.nl).sort(()=>rnd()-.5).slice(0,14);const x=m.map(p=>mini({...p,video:null},`height:${h}px;width:${Math.round(h*p.ar)}px;aspect-ratio:auto`)).join('');return `<div class="lane ${c}">${x}${x}</div>`};
 const wall=()=>{seed=11;const k=Math.max(.52,Math.min(1,innerWidth/1100));$('#lanes').innerHTML=lane(['post','reel','brand'],'',Math.round(260*k))+lane(['post','print','brand','reel'],'r',Math.round(190*k))};const _ln=$('#lanes');if('IntersectionObserver' in window)new IntersectionObserver(e=>_ln.classList.toggle('off',!e[0].isIntersecting)).observe(_ln);document.addEventListener('visibilitychange',()=>_ln.classList.toggle('hid',document.hidden));let _wk=innerWidth;addEventListener('resize',()=>{clearTimeout(window._wt);window._wt=setTimeout(()=>{if(Math.abs(innerWidth-_wk)>40){_wk=innerWidth;wall();$('#lanes').style.gap='14px'}},200)});
 wall();$('#lanes').style.gap='14px';
 const cov=b=>b[7]?(/\.mp4$/.test(b[7])?med('',b[7],b[0]):med(b[7],'',b[0])):'';
